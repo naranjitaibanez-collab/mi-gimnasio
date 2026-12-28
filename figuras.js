@@ -125,6 +125,16 @@ const Figuras = (() => {
       const s = [98, 56], e = [104, 31], h = pol(e, mix(158, 272, t), 23), d = pol(h, mix(158, 272, t), 8);
       return side({ s, h: [96, 95], up: 1, hF: [h[0] + 3, h[1] + 1], eF: [109, 32], eN: e, hN: h, fN: [90, 145], fF: [106, 145], nod: 8, m: 'triceps', tri: 1, over: dumbbell(d, mix(158, 272, t), .95) });
     },
+    // Con un solo brazo: el otro, en la cintura
+    tricepsUni: t => {
+      const a = mix(-42, 72, t), e = [92, 76], h = pol(e, a, 24), s = [88, 51];
+      return stack(160, t, 8) + steel([160, 8], [122, 8]) + dot([122, 12], 5, IRON) + wire([122, 12], h)
+        + side({ s, h: [84, 92], up: 1, eF: [66, 68], hF: [79, 85], eN: e, hN: h, fN: [80, 145], fF: [94, 145], m: 'triceps', over: line([pol(h, a + 90, 6), pol(h, a - 90, 6), pol(h, a, 9), pol(h, a + 90, 6)], 2.5, IRON) });
+    },
+    tricepsNucaUni: t => {
+      const s = [98, 56], e = [104, 31], a = mix(158, 272, t), h = pol(e, a, 23);
+      return side({ s, h: [96, 95], up: 1, eF: [121, 70], hF: [106, 87], eN: e, hN: h, fN: [90, 145], fF: [106, 145], nod: 8, m: 'triceps', over: dumbbell(h, a + 90, .9) });
+    },
     remoUnilateral: t => {
       const h = [70, 91], s = [111, 82], a = mix([113, 130], [98, 103], t);
       return steel([62, 124], [56, 148]) + steel([140, 124], [146, 148]) + pad([48, 121], [152, 121])
