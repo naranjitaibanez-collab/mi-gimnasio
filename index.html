@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Mi gimnasio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-title" content="Mi gimnasio">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fuentes/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fuentes/barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fuentes/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fuentes/barlow-condensed-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16171a);--ink:light-dark(#17181c,#f3f3f1);--soft:light-dark(#5b5f69,#a9adb6);--rule:light-dark(#dcdee2,#33363d);--field:light-dark(#f1f2f4,#26282d);--bar:light-dark(#17181c,#2b2e34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-dia=lunes]{--m:#d62839;--on:#fff;--tile:light-dark(#ffd5d1,#eab5b0);--head:light-dark(#ffd5d1,#4d1a20)}
+[data-dia=martes]{--m:#1f5fbf;--on:#fff;--tile:light-dark(#cfe0ff,#b0c6ec);--head:light-dark(#cfe0ff,#18305a)}
+[data-dia=miercoles]{--m:#e05a00;--on:#17181c;--tile:light-dark(#ffe59a,#e6ca7c);--head:light-dark(#ffe59a,#4b3900)}
+[data-dia=jueves]{--m:#14804a;--on:#fff;--tile:light-dark(#c5ebd1,#a4d0b2);--head:light-dark(#c5ebd1,#123f28)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.num,button.disc{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+header{background:var(--head);overflow:clip;padding-block:calc(18px + env(safe-area-inset-top,0px)) 20px}
+/* la barra con los discos */
+.barra{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:112px}
+.barra::before{content:"";position:absolute;inset:50% -50vw auto;height:12px;margin-top:-6px;background:linear-gradient(#e9ebee,#9ba1ab 60%,#7c828c)}
+.tope{position:relative;width:12px;height:34px;border-radius:3px;background:#6d737d}
+.disc{position:relative;flex:0 1 74px;height:76px;border-radius:9px;background:var(--c);color:var(--t);font-size:22px;box-shadow:inset 0 -6px 0 #0003,inset 0 3px 0 #fff4}
+.disc[aria-pressed=true]{height:108px;font-size:27px;flex-basis:88px}
+.disc[aria-pressed=true]::after{content:"";position:absolute;left:50%;bottom:16px;width:22px;height:4px;margin-left:-11px;border-radius:2px;background:currentColor}
+h1{font-size:46px;margin-top:14px}
+.sub{font-size:18px;font-weight:500}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:12px;font-size:15px}
+.meta button{text-decoration:underline;text-underline-offset:3px;font-weight:600;min-height:44px}
+.prog{height:12px;border-radius:6px;background:light-dark(#0002,#fff3);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--m);width:0;border-radius:6px;transition:width .25s}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:28px 22px;padding-block:22px}
+.tile{display:grid;grid-template-columns:42% 58%;background:var(--tile);color:#17181c;border-radius:14px;overflow:hidden;min-height:176px}
+.tile div{padding:16px 0 14px 16px;display:flex;flex-direction:column}
+h2{font-size:25px;text-wrap:balance}
+.tile p{margin:6px 0 0;font-size:14px;line-height:1.3}
+.tile .num{margin-top:auto;padding-top:8px;font-size:18px}
+.tile svg{width:100%;height:100%;display:block;align-self:end}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{font-weight:500;font-size:14px;color:var(--soft);text-align:center;padding:6px 0 2px}
+td{padding:4px 3px;text-align:center}
+th:first-child,td:first-child{width:34px}td:first-child{font-size:22px}
+th:nth-child(2){width:27%}td:nth-child(2){color:var(--soft);font-size:16px;white-space:nowrap}
+th:last-child,td:last-child{width:54px;padding-right:0}
+input{width:100%;height:48px;border:2px solid transparent;border-radius:10px;background:var(--field);color:var(--ink);text-align:center;font:600 20px Barlow,system-ui,sans-serif;outline:0}
+input::placeholder{color:var(--soft);opacity:.55;font-weight:500}
+input:focus{border-color:var(--ink)}
+.ok{width:48px;height:48px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}
+.ok svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
+.ok[aria-pressed=true]{background:var(--m);border-color:var(--m);color:var(--on)}.ok[aria-pressed=true] svg{opacity:1}
+nav{position:fixed;inset:auto 0 0;background:var(--bar);color:#fff;z-index:3}
+nav .wrap{display:grid;grid-template-columns:1fr 1fr;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{height:60px;font-size:17px;font-weight:600;opacity:.65}
+nav button[aria-current=page]{opacity:1;box-shadow:inset 0 4px 0 var(--m)}
+#descanso{position:fixed;inset:auto 0 calc(60px + env(safe-area-inset-bottom,0px));background:var(--m);color:var(--on);z-index:2}
+#descanso .wrap{display:flex;align-items:center;gap:10px;height:68px}
+#descanso .num{font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
+#descanso .wrap>div{flex:1}#descanso span{display:block;font-size:14px;font-weight:500;line-height:1.2}
+#descanso button{height:44px;padding:0 13px;border-radius:10px;background:#0003;font-weight:600}
+[hidden]{display:none!important}
+h3{font-size:30px;margin:26px 0 8px}
+details{border-top:1px solid var(--rule)}details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{display:flex;align-items:center;gap:12px;min-height:76px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary svg{width:74px;height:62px;flex:none;border-radius:9px;background:var(--tile)}
+summary b{flex:1;font-weight:600;line-height:1.2}summary small{display:block;color:var(--soft);font-size:14px;font-weight:400}
+summary .num{font-size:26px;white-space:nowrap}
+.graf{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:6px}
+.graf div{flex:0 1 54px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;color:var(--soft)}
+.graf i{display:block;background:var(--m);border-radius:5px 5px 0 0;margin:2px 0 4px}.graf b{color:var(--ink);font-weight:600}
+.hist{list-style:none;padding:0;margin:12px 0 18px}.hist li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 14px;padding:6px 0;border-top:1px dashed var(--rule)}
+.ses{list-style:none;padding:0;margin:0 0 20px}.ses li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule);min-height:64px}
+.ses i{width:14px;height:42px;border-radius:4px;background:var(--m);flex:none}.ses span{flex:1;line-height:1.25}.ses small{color:var(--soft);font-size:14px;display:block}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;background:var(--field);font-weight:600}
+.vacio{display:grid;justify-items:center;text-align:center;background:var(--tile);color:#17181c;border-radius:14px;padding:12px 20px 26px;margin-top:22px}.vacio svg{width:min(320px,100%)}
+#progreso{padding-top:calc(18px + env(safe-area-inset-top,0px))}#progreso h1{margin-top:0}
+.copia{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}.copia label{display:grid;place-items:center;cursor:pointer}.copia input{position:absolute;opacity:0;width:1px;height:1px}.copia label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+#aviso{background:var(--bar);color:#fff}#aviso .wrap{padding-block:14px}#aviso p{margin:0 0 8px}#aviso button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.nota{color:var(--soft);font-size:15px;margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style></head>
+<body data-dia="lunes">
+<main id="entreno">
+<header><div class="wrap">
+  <div class="barra" id="barra" role="group" aria-label="Día de entreno"></div>
+  <h1 id="titulo">Lunes</h1><div class="sub" id="grupo"></div>
+  <div class="meta"><span id="fecha"></span><span id="cuenta" aria-live="polite"></span></div>
+  <div class="prog"><i id="avance"></i></div>
+  <div class="meta"><span id="estado"></span><button id="hoy" hidden>Volver a hoy</button></div>
+</div></header>
+<div id="aviso" hidden><div class="wrap"><p><b>Antes de empezar, ponla en tu pantalla de inicio.</b> Pulsa Compartir y «Añadir a pantalla de inicio», y ábrela desde el icono. Tus pesos se guardan en la app, no en Safari.</p><button id="aviso-no">Seguir en Safari</button></div></div>
+<div class="wrap lista" id="lista"></div>
+</main>
+<main id="progreso" class="wrap" hidden></main>
+<div id="descanso" hidden><div class="wrap"><div><span id="rtxt">Descanso</span><div class="num" id="reloj"></div></div><button id="menos">−15</button><button id="mas">+15</button><button id="saltar">Quitar</button></div></div>
+<nav><div class="wrap"><button id="n-entreno" aria-current="page">Entreno</button><button id="n-progreso">Progreso</button></div></nav>
+<script src="figuras.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const E = { // id: [nombre, músculo, cómo apuntar el peso]
+  pressInclinado: ['Press inclinado con mancuernas', 'Pecho superior', 'Peso de cada mancuerna'],
+  pressSentado: ['Press de pecho sentado', 'Pecho inferior', ''],
+  pecDeck: ['Pec deck', 'Pecho', ''],
+  pecDeckInverso: ['Pec deck del revés', 'Hombro', ''],
+  pressMilitar: ['Press militar en máquina', 'Hombro', ''],
+  lateralPolea: ['Elevaciones laterales en polea', 'Hombro', 'Peso de cada brazo'],
+  triceps: ['Extensión de tríceps', 'Tríceps', ''],
+  tricepsNuca: ['Extensión de tríceps trasnuca', 'Tríceps', ''],
+  remoUnilateral: ['Remo unilateral', 'Espalda', 'Peso de cada brazo'],
+  jalon: ['Jalón al pecho', 'Espalda', ''],
+  remoT: ['Remo en T en polea', 'Espalda', ''],
+  pullOver: ['Pull over', 'Espalda', ''],
+  predicador: ['Curl predicador en máquina', 'Bíceps', ''],
+  bayesian: ['Curl bayesian', 'Bíceps', 'Peso de cada brazo'],
+  martillo: ['Curl martillo', 'Bíceps', 'Peso de cada mancuerna'],
+  prensa: ['Prensa de pierna', 'Cuádriceps', ''],
+  cuadriceps: ['Extensión de cuádriceps unilateral', 'Cuádriceps', 'Peso de cada pierna'],
+  gemelo: ['Gemelos sentado', 'Gemelo', ''],
+  pesoMuerto: ['Peso muerto', 'Glúteo y femoral', '']
+};
+const empuje = ['pressInclinado', 'pressSentado', 'pecDeck', 'pecDeckInverso', 'pressMilitar', 'lateralPolea', 'triceps', 'tricepsNuca'];
+const D = {
+  lunes: ['Lunes', 'Lun', 'Pecho, hombro y tríceps', empuje, '#d62839', '#fff'],
+  martes: ['Martes', 'Mar', 'Espalda y bíceps', ['remoUnilateral', 'jalon', 'remoT', 'pullOver', 'predicador', 'bayesian', 'martillo'], '#1f5fbf', '#fff'],
+  miercoles: ['Miércoles', 'Mié', 'Pierna', ['prensa', 'cuadriceps', 'gemelo', 'pesoMuerto'], '#f2b600', '#17181c'],
+  jueves: ['Jueves', 'Jue', 'Pecho, hombro y tríceps', empuje, '#14804a', '#fff']
+};
+const SERIES = 3, CLAVE = 'mi-gimnasio-v1', VISTA = '0 -10 200 168';
+const diaDe = id => Object.keys(D).find(d => D[d][3].includes(id));
+
+// ---------- datos ----------
+// sesiones[fecha_dia] = {fecha, dia, ej:{id:[{kg,reps,ok} x3]}, t, borrada?}
+let S = {}, descanso = 90;
+try { const g = JSON.parse(localStorage.getItem(CLAVE) || '{}'); S = g.S || {}; descanso = g.descanso || 90; } catch {}
+const local = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ S, descanso })); return true; } catch { return false; } };
+const p2 = v => String(v).padStart(2, '0');
+const hoy = () => { const d = new Date(Date.now() - 3 * 36e5); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; }; // pasada la medianoche sigue siendo el mismo entreno hasta las 3
+const aFecha = f => { const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = (f, o = { day: 'numeric', month: 'long' }) => aFecha(f).toLocaleDateString('es-ES', o);
+const num = v => v == null ? '' : v.toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: false });
+const lee = (s, max) => { const v = parseFloat(String(s).replace(',', '.')); return isFinite(v) && v >= 0 ? Math.min(max, Math.round(v * 100) / 100) : null; };
+const conDatos = l => (l || []).some(s => s && (s.kg != null || s.reps != null));
+const vivas = () => Object.entries(S).filter(([, s]) => !s.borrada && Object.values(s.ej || {}).some(conDatos)).sort((a, b) => a[0] < b[0] ? 1 : -1);
+const serie = s => s.kg == null && s.reps == null ? '' : `${s.kg == null ? '–' : num(s.kg)} × ${s.reps ?? '–'}`;
+
+const porDia = { 1: 'lunes', 2: 'martes', 3: 'miercoles', 4: 'jueves' };
+let dia = porDia[aFecha(hoy()).getDay()] || 'lunes', fijada = null, vista = 'entreno';
+const fecha = () => fijada || hoy();
+const clave = () => fecha() + '_' + dia;
+const actual = id => { const l = S[clave()]; return (l && !l.borrada && l.ej?.[id]) || []; };
+const anteriores = (id, antes) => vivas().filter(([, s]) => s.fecha < antes && conDatos(s.ej[id]));
+const maximo = lista => { let m = null; for (const [, s, id] of lista) for (const x of s.ej[id]) if (x && x.kg != null && (!m || x.kg > m.kg || x.kg === m.kg && (x.reps || 0) > (m.reps || 0))) m = x; return m; };
+const tope = (id, antes) => maximo(anteriores(id, antes).map(([k, s]) => [k, s, id]));
+
+function cambia(id, i, parte) {
+  const k = clave(), s = S[k] && !S[k].borrada ? S[k] : { fecha: fecha(), dia, ej: {} };
+  const l = Array.from({ length: SERIES }, (_, j) => ({ kg: null, reps: null, ok: false, ...(s.ej[id]?.[j] || {}) }));
+  Object.assign(l[i], parte);
+  S[k] = { ...s, ej: { ...s.ej, [id]: l }, t: Date.now() };
+  guarda();
+}
+
+// ---------- guardar en el móvil ----------
+const estado = t => { $('estado').textContent = t; };
+function guarda() { estado(local() ? 'Guardado en este móvil' : 'No se ha podido guardar: revisa el espacio del móvil'); }
+navigator.storage?.persist?.().catch(() => {});
+
+// Copia de seguridad: un archivo con todos los entrenos
+let mensaje = '';
+async function exporta() {
+  const f = new File([JSON.stringify({ app: 'mi-gimnasio', S })], `mi-gimnasio-${hoy()}.json`, { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); }
+  } catch (e) { if (e.name !== 'AbortError') { mensaje = 'No se ha podido guardar la copia.'; pintaProgreso(); } }
+}
+function sesion(k, v) { // solo entra lo que tiene la forma esperada
+  if (!/^\d{4}-\d\d-\d\d_[a-z]+$/.test(k) || !v || !D[v.dia] || k !== v.fecha + '_' + v.dia) return null;
+  const n = x => typeof x === 'number' && isFinite(x) && x >= 0 ? x : null, ej = {};
+  for (const id in v.ej || {}) if (E[id] && Array.isArray(v.ej[id])) ej[id] = Array.from({ length: SERIES }, (_, i) => ({ kg: n(v.ej[id][i]?.kg), reps: n(v.ej[id][i]?.reps), ok: v.ej[id][i]?.ok === true }));
+  return { fecha: v.fecha, dia: v.dia, ej, t: n(v.t) || 0, ...(v.borrada ? { borrada: true } : {}) };
+}
+async function importa(f) {
+  try {
+    const g = JSON.parse(await f.text()); if (g.app !== 'mi-gimnasio') throw 0;
+    let c = 0;
+    for (const k in g.S) { const v = sesion(k, g.S[k]); if (v && (!S[k] || v.t > S[k].t)) { S[k] = v; c++; } }
+    guarda(); mensaje = c === 1 ? 'Recuperado 1 entreno.' : c ? `Recuperados ${c} entrenos.` : 'Ya lo tenías todo.';
+  } catch { mensaje = 'Ese archivo no es una copia de esta app.'; }
+  pintaProgreso();
+}
+
+// ---------- pantalla de entreno ----------
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg>';
+const muneco = (id, t = 1) => `<svg viewBox="${VISTA}" data-fig="${id}" role="img" aria-label="Muñeco haciendo ${esc(E[id][0])}">${Figuras.draw(id, t)}</svg>`;
+
+function pintaBarra() {
+  $('barra').innerHTML = '<div class="tope"></div>' + Object.entries(D).map(([k, d]) => `<button class="disc" id="d-${k}" data-d="${k}" style="--c:${d[4]};--t:${d[5]}" aria-label="${d[0]}" aria-pressed="${k === dia}">${d[1]}</button>`).join('') + '<div class="tope"></div>';
+}
+function pintaEntreno() {
+  document.body.dataset.dia = dia; pintaBarra();
+  $('titulo').textContent = D[dia][0]; $('grupo').textContent = D[dia][2];
+  $('fecha').textContent = fijada ? 'Sesión del ' + fmt(fijada) : 'Hoy, ' + fmt(fecha());
+  $('hoy').hidden = !fijada;
+  $('lista').innerHTML = D[dia][3].map(id => {
+    const [nombre, musculo, nota] = E[id], antes = anteriores(id, fecha())[0], ant = antes ? antes[1].ej[id] : [], ahora = actual(id);
+    return `<section data-e="${id}"><div class="tile"><div><h2>${nombre}</h2><p>${musculo}${nota ? '<br>' + nota : ''}</p><span class="num" data-max></span></div>${muneco(id)}</div>
+<table><thead><tr><th>Serie</th><th>${antes ? fmt(antes[1].fecha, { day: 'numeric', month: 'short' }) : 'Última vez'}</th><th>Kg</th><th>Reps</th><th>Hecha</th></tr></thead><tbody>${[0, 1, 2].map(i => {
+      const a = ant[i] || {}, s = ahora[i] || {}, c = `${nombre}, serie ${i + 1}`;
+      return `<tr data-i="${i}"><td class="num">${i + 1}</td><td>${serie({ kg: a.kg ?? null, reps: a.reps ?? null }) || '–'}</td>
+<td><input id="${id}-${i}-kg" data-c="kg" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${c}, kilos" placeholder="${num(a.kg)}" value="${num(s.kg)}"></td>
+<td><input id="${id}-${i}-reps" data-c="reps" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="${c}, repeticiones" placeholder="${num(a.reps)}" value="${num(s.reps)}"></td>
+<td><button class="ok" id="${id}-${i}-ok" aria-pressed="${!!s.ok}" aria-label="${c}, hecha">${CHECK}</button></td></tr>`;
+    }).join('')}</tbody></table></section>`;
+  }).join('');
+  D[dia][3].forEach(marca); cuenta(); vigila();
+}
+function marca(id) {
+  const el = document.querySelector(`[data-e="${id}"] [data-max]`), m = tope(id, fecha()), l = actual(id);
+  const top = conDatos(l) ? maximo([['', { ej: { [id]: l } }, id]]) : null;
+  el.textContent = m && top && top.kg > m.kg ? `Nuevo máximo: ${num(top.kg)} kg` : m ? `Máximo: ${num(m.kg)} kg` : '';
+}
+function cuenta() {
+  const l = D[dia][3], total = l.length * SERIES, n = l.reduce((a, id) => a + actual(id).filter(s => s?.ok).length, 0);
+  $('cuenta').textContent = n === total ? 'Entreno completo' : `${n} de ${total} series`;
+  $('avance').style.width = n / total * 100 + '%';
+}
+$('barra').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { dia = b.dataset.d; fijada = null; pintaEntreno(); $('d-' + dia).focus({ preventScroll: true }); } });
+$('hoy').addEventListener('click', () => { fijada = null; dia = porDia[aFecha(hoy()).getDay()] || dia; pintaEntreno(); });
+$('lista').addEventListener('input', e => {
+  const c = e.target.dataset.c; if (!c) return;
+  const id = e.target.closest('[data-e]').dataset.e, i = +e.target.closest('[data-i]').dataset.i, v = lee(e.target.value, 9999);
+  cambia(id, i, { [c]: c === 'reps' && v != null ? Math.round(v) : v }); marca(id);
+});
+$('lista').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.c) e.target.blur(); });
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('.ok'); if (!b) return;
+  const tr = b.closest('[data-i]'), id = b.closest('[data-e]').dataset.e, i = +tr.dataset.i, s = actual(id)[i] || {};
+  if (s.ok) { b.setAttribute('aria-pressed', 'false'); cambia(id, i, { ok: false }); return cuenta(); }
+  const a = anteriores(id, fecha())[0]?.[1].ej[id][i] || {}, kg = s.kg ?? a.kg ?? null, reps = s.reps ?? a.reps ?? null;
+  if (reps == null) return $(`${id}-${i}-${kg == null ? 'kg' : 'reps'}`).focus();
+  $(`${id}-${i}-kg`).value = num(kg); $(`${id}-${i}-reps`).value = num(reps);
+  b.setAttribute('aria-pressed', 'true'); cambia(id, i, { kg, reps, ok: true }); marca(id); cuenta();
+  if (!fijada) empieza();
+});
+
+// ---------- descanso ----------
+let fin = 0, tic = 0;
+function empieza() { fin = Date.now() + descanso * 1000; $('descanso').hidden = false; clearInterval(tic); tic = setInterval(reloj, 250); reloj(); }
+function reloj() {
+  const q = Math.ceil((fin - Date.now()) / 1000);
+  $('reloj').textContent = q > 0 ? `${Math.floor(q / 60)}:${p2(q % 60)}` : '0:00';
+  $('rtxt').textContent = q > 0 ? 'Descanso' : 'A por la siguiente';
+  if (q < -30) quita();
+}
+function quita() { clearInterval(tic); $('descanso').hidden = true; }
+const ajusta = n => { const d = Math.max(15, Math.min(600, descanso + n)); fin += (d - descanso) * 1000; descanso = d; local(); reloj(); };
+$('menos').addEventListener('click', () => ajusta(-15)); $('mas').addEventListener('click', () => ajusta(15)); $('saltar').addEventListener('click', quita);
+
+// ---------- progreso ----------
+let abiertos = new Set(), borrar = '';
+const copia = () => `<h3>Copia de seguridad</h3><p class="nota" role="status">${mensaje || 'Tus pesos solo están en este móvil. Guarda una copia de vez en cuando, por ejemplo en Archivos.'}</p><div class="copia"><button class="btn" id="exporta">Guardar copia</button><label class="btn">Recuperar copia<input type="file" id="importa" accept=".json,application/json"></label></div>`;
+function pintaProgreso() {
+  const v = vivas(), P = $('progreso');
+  if (!v.length) { P.innerHTML = `<h1>Progreso</h1><div class="vacio">${muneco('pesoMuerto')}<h2>Aquí verás cómo subes de peso</h2><p>Apunta los kilos y las reps de tu primer entreno y aparecerán tus máximos y tu historial.</p></div>` + copia(); return vigila(); }
+  const ids = Object.keys(E).filter(id => v.some(([, s]) => conDatos(s.ej[id])));
+  P.innerHTML = `<h1>Progreso</h1><p class="nota">Toca un ejercicio para ver su historial.</p>` + ids.map(id => {
+    const h = v.filter(([, s]) => conDatos(s.ej[id])), m = maximo(h.map(([k, s]) => [k, s, id]));
+    const tops = h.slice(0, 7).reverse().map(([, s]) => [s.fecha, Math.max(0, ...s.ej[id].map(x => x?.kg || 0))]), alto = Math.max(1, ...tops.map(x => x[1]));
+    return `<details data-h="${id}" data-dia="${diaDe(id)}"${abiertos.has(id) ? ' open' : ''}><summary><svg viewBox="${VISTA}" aria-hidden="true">${Figuras.draw(id, .6)}</svg><b>${E[id][0]}<small>${h.length === 1 ? '1 sesión' : h.length + ' sesiones'}</small></b><span class="num">${m ? num(m.kg) + ' kg' : ''}</span></summary>
+<div class="graf">${tops.map(([f, k]) => `<div><b>${num(k)}</b><i style="height:${Math.max(3, k / alto * 100)}px"></i>${fmt(f, { day: 'numeric', month: 'numeric' })}</div>`).join('')}</div>
+<ul class="hist">${h.slice(0, 30).map(([, s]) => `<li><span>${fmt(s.fecha)}</span><b>${s.ej[id].map(x => serie(x || {})).filter(Boolean).map(esc).join(', ')}</b></li>`).join('')}</ul></details>`;
+  }).join('') + `<h3>Entrenos</h3><ul class="ses">` + v.map(([k, s]) => {
+    const n = Object.values(s.ej).flat().filter(x => x && (x.kg != null || x.reps != null)).length;
+    return `<li data-dia="${s.dia}"><i></i><span>${D[s.dia][0]}<small>${fmt(s.fecha, { day: 'numeric', month: 'long', year: 'numeric' })}, ${n} series</small></span>${borrar === k ? `<button class="btn" data-si="${k}">Borrar</button><button class="btn" data-no>No</button>` : `<button class="btn" data-abre="${k}">Abrir</button><button class="btn" data-borra="${k}" aria-label="Borrar este entreno">✕</button>`}</li>`;
+  }).join('') + '</ul>' + copia();
+}
+$('progreso').addEventListener('change', e => { if (e.target.id === 'importa' && e.target.files[0]) importa(e.target.files[0]); });
+$('progreso').addEventListener('toggle', e => { const h = e.target.dataset?.h; if (h) e.target.open ? abiertos.add(h) : abiertos.delete(h); }, true);
+$('progreso').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const x = b.dataset;
+  if (b.id === 'exporta') return exporta();
+  if (x.abre) { [fijada, dia] = x.abre.split('_'); if (fijada === hoy()) fijada = null; return ve('entreno'); }
+  if (x.borra) borrar = x.borra;
+  if ('no' in x) borrar = '';
+  if (x.si) { S[x.si] = { fecha: S[x.si].fecha, dia: S[x.si].dia, ej: {}, borrada: true, t: Date.now() }; borrar = ''; guarda(); }
+  pintaProgreso();
+});
+
+// ---------- navegación y movimiento ----------
+function pinta() { vista === 'entreno' ? pintaEntreno() : pintaProgreso(); }
+function ve(v) {
+  vista = v; for (const k of ['entreno', 'progreso']) { $(k).hidden = k !== v; k === v ? $('n-' + k).setAttribute('aria-current', 'page') : $('n-' + k).removeAttribute('aria-current'); }
+  pinta(); scrollTo(0, 0);
+}
+$('n-entreno').addEventListener('click', () => ve('entreno')); $('n-progreso').addEventListener('click', () => ve('progreso'));
+
+const visibles = new Set(), quieto = matchMedia('(prefers-reduced-motion:reduce)');
+const io = new IntersectionObserver(l => l.forEach(x => x.isIntersecting ? visibles.add(x.target) : visibles.delete(x.target)));
+function vigila() { io.disconnect(); visibles.clear(); document.querySelectorAll('[data-fig]').forEach(x => io.observe(x)); }
+let ultimo = 0;
+requestAnimationFrame(function cuadro(ms) {
+  if (ms - ultimo > 32 && !quieto.matches) {
+    ultimo = ms; const f = ms % 3000 / 3000, t = f < .4 ? f / .4 : f < .5 ? 1 : f < .92 ? 1 - (f - .5) / .42 : 0, s = (1 - Math.cos(Math.PI * t)) / 2;
+    visibles.forEach(x => { x.innerHTML = Figuras.draw(x.dataset.fig, s); });
+  }
+  requestAnimationFrame(cuadro);
+});
+let pintadoEl = hoy();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && hoy() !== pintadoEl) { pintadoEl = hoy(); if (!fijada) { dia = porDia[aFecha(pintadoEl).getDay()] || dia; pinta(); } } });
+estado('Se guarda en este móvil');
+const instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+if (!instalada && /iPhone|iPad|iPod/.test(navigator.userAgent)) $('aviso').hidden = false;
+$('aviso-no').addEventListener('click', () => { $('aviso').hidden = true; });
+pinta();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body></html>
