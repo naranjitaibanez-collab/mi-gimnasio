@@ -125,6 +125,11 @@ const Figuras = (() => {
       const s = [98, 56], e = [104, 31], h = pol(e, mix(158, 272, t), 23), d = pol(h, mix(158, 272, t), 8);
       return side({ s, h: [96, 95], up: 1, hF: [h[0] + 3, h[1] + 1], eF: [109, 32], eN: e, hN: h, fN: [90, 145], fF: [106, 145], nod: 8, m: 'triceps', tri: 1, over: dumbbell(d, mix(158, 272, t), .95) });
     },
+    // Para los ejercicios añadidos a mano
+    otro: t => {
+      const h = mix([75, 101], [79, 62], t), a = mix(0, 12, t);
+      return front({ sy: 50, arm: [[74, 76], h] }) + dumbbell(h, a, 1.05) + dumbbell(mir(h), -a, 1.05) + dot(h, 4.6, SKIN) + dot(mir(h), 4.6, SKIN);
+    },
     // Con un solo brazo: el otro, en la cintura
     tricepsUni: t => {
       const a = mix(-42, 72, t), e = [92, 76], h = pol(e, a, 24), s = [88, 51];

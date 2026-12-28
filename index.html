@@ -88,6 +88,9 @@ summary .num{font-size:26px;white-space:nowrap}
 .elige{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:8px;border-radius:14px;background:var(--field)}
 .elige button{min-height:44px;border-radius:10px;font-weight:600;color:var(--soft)}.elige button[aria-pressed=true]{background:var(--m);color:var(--on)}
 .pasa{width:100%;margin-top:8px}
+#otro{min-height:76px;border:2px dashed var(--soft);border-radius:14px;font-weight:600;font-size:18px;align-self:start}
+.tile label{font-size:14px;font-weight:500}.tile input{height:46px;margin-top:6px;padding:0 10px;text-align:left;font-size:18px;background:#ffffffc0;color:#17181c}.tile input::placeholder{color:#17181c;opacity:.6}.tile input:focus{border-color:#17181c}
+.sug,.quita{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.sug span,.quita span{color:var(--soft);font-size:15px}.quita{justify-content:flex-end}
 #calendario{max-width:560px}
 .mes{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.mes .btn{width:48px;font-size:26px;line-height:1}.mes .btn:disabled{opacity:.3}.mes h2{font-size:28px}.mes h2::first-letter,#calendario h3::first-letter{text-transform:uppercase}
 .cuentas{display:flex;gap:6px 26px;flex-wrap:wrap;margin:12px 0}.cuentas .num{font-size:38px;margin-right:4px}
@@ -155,10 +158,11 @@ const D = {
 };
 const SERIES = 3, CLAVE = 'mi-gimnasio-v1', VISTA = '0 -10 200 168';
 const diaDe = id => Object.keys(D).find(d => D[d][3].flat().includes(id));
-const opciones = h => [].concat(h), dibuja = (id, t) => Figuras.draw(Figuras.ids.includes(id) ? id : id.replace('Uni', ''), t);
+const opciones = h => [].concat(h), dibuja = (id, t) => Figuras.draw([id, id.replace('Uni', ''), 'otro', 'martillo'].find(x => Figuras.ids.includes(x)), t);
 
 // ---------- datos ----------
-// sesiones[fecha_dia] = {fecha, dia, ej:{id:[{kg,reps,ok} x3]}, el?:{hueco:id elegido}, t, borrada?}
+// sesiones[fecha_dia] = {fecha, dia, ej:{id:[{kg,reps,ok} x3]}, el?:{hueco:id elegido}, nom?:{id:nombre}, t, borrada?}
+// Los ejercicios añadidos a mano van en ej con id 'x-nombre' (o 'x_123' mientras no tienen nombre)
 // idos[fecha] = true: días marcados a mano en el calendario
 let S = {}, descanso = 90, idos = {};
 try { const g = JSON.parse(localStorage.getItem(CLAVE) || '{}'); S = g.S || {}; descanso = g.descanso || 90; idos = g.idos || {}; } catch {}
@@ -196,6 +200,23 @@ function pasa(de, a) { // lo apuntado en la otra opción se mueve entero
   const s = abre(), ej = { ...s.ej, [a]: s.ej[de] }; delete ej[de]; S[clave()] = { ...s, ej, t: Date.now() }; guarda();
 }
 
+// ---------- ejercicios añadidos a mano ----------
+const esOtro = id => /^x[-_]/.test(id), VACIAS = () => Array.from({ length: SERIES }, () => ({ kg: null, reps: null, ok: false }));
+const idOtro = n => { const s = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50); return s && 'x-' + s; };
+const nombreDe = id => abre().nom?.[id] || vivas().find(([, s]) => s.nom?.[id])?.[1].nom[id] || '';
+const info = id => E[id] || [nombreDe(id) || 'Otro ejercicio', 'Añadido por ti', '', ''];
+const otros = () => Object.keys(abre().ej).filter(esOtro);
+const usados = () => [...new Set(vivas().flatMap(([, s]) => Object.keys(s.ej).filter(id => esOtro(id) && conDatos(s.ej[id]))))];
+const pon = parte => { S[clave()] = { ...abre(), ...parte, t: Date.now() }; guarda(); };
+function renombra(id) { // el id sale del nombre, para que otro día encuentre lo de la última vez
+  const s = abre(), nuevo = idOtro(s.nom?.[id] || '');
+  if (!nuevo || nuevo === id) return id;
+  if (s.ej[nuevo]) return null;
+  const cambiaId = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k === id ? nuevo : k, v]));
+  pon({ ej: cambiaId(s.ej), nom: cambiaId(s.nom) });
+  return nuevo;
+}
+
 function cambia(id, i, parte) {
   const k = clave(), s = abre();
   const l = Array.from({ length: SERIES }, (_, j) => ({ kg: null, reps: null, ok: false, ...(s.ej[id]?.[j] || {}) }));
@@ -223,7 +244,11 @@ function sesion(k, v) { // solo entra lo que tiene la forma esperada
   const n = x => typeof x === 'number' && isFinite(x) && x >= 0 ? x : null, ej = {};
   for (const id in v.ej || {}) if (E[id] && Array.isArray(v.ej[id])) ej[id] = Array.from({ length: SERIES }, (_, i) => ({ kg: n(v.ej[id][i]?.kg), reps: n(v.ej[id][i]?.reps), ok: v.ej[id][i]?.ok === true }));
   const el = {}; for (const h in v.el || {}) if (E[h] && E[v.el[h]]) el[h] = v.el[h];
-  return { fecha: v.fecha, dia: v.dia, ej, el, t: n(v.t) || 0, ...(v.borrada ? { borrada: true } : {}) };
+  const nom = {}; for (const id in v.ej || {}) if (/^x[-_][a-z0-9-]{1,50}$/.test(id) && Array.isArray(v.ej[id])) {
+    ej[id] = VACIAS().map((_, i) => ({ kg: n(v.ej[id][i]?.kg), reps: n(v.ej[id][i]?.reps), ok: v.ej[id][i]?.ok === true }));
+    if (typeof v.nom?.[id] === 'string') nom[id] = v.nom[id].slice(0, 60);
+  }
+  return { fecha: v.fecha, dia: v.dia, ej, el, nom, t: n(v.t) || 0, ...(v.borrada ? { borrada: true } : {}) };
 }
 async function importa(f) {
   try {
@@ -238,7 +263,7 @@ async function importa(f) {
 
 // ---------- pantalla de entreno ----------
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg>';
-const muneco = (id, t = 1) => `<svg viewBox="${VISTA}" data-fig="${id}" role="img" aria-label="Muñeco haciendo ${esc(E[id][0])}">${dibuja(id, t)}</svg>`;
+const muneco = (id, t = 1) => `<svg viewBox="${VISTA}" data-fig="${id}" role="img" aria-label="Muñeco haciendo ${esc(info(id)[0])}">${dibuja(id, t)}</svg>`;
 
 function pintaBarra() {
   $('barra').innerHTML = '<div class="tope"></div>' + Object.entries(D).map(([k, d]) => `<button class="disc" id="d-${k}" data-d="${k}" style="--c:${d[4]};--t:${d[5]}" aria-label="${d[0]}" aria-pressed="${k === dia}">${d[1]}</button>`).join('') + '<div class="tope"></div>';
@@ -248,20 +273,25 @@ function pintaEntreno() {
   $('titulo').textContent = D[dia][0]; $('grupo').textContent = D[dia][2];
   $('fecha').textContent = fijada ? 'Sesión del ' + fmt(fijada) : 'Hoy, ' + fmt(fecha());
   $('hoy').hidden = !fijada;
-  $('lista').innerHTML = D[dia][3].map(tarjeta).join('');
-  D[dia][3].forEach(h => marca(elegido(h))); cuenta(); vigila();
+  otros().forEach(renombra);
+  $('lista').innerHTML = D[dia][3].map(tarjeta).join('') + otros().map(id => tarjeta(id, 'x')).join('') + '<button id="otro">+ Otro ejercicio</button>';
+  D[dia][3].forEach(h => marca(elegido(h))); otros().forEach(marca); cuenta(); vigila();
 }
+let quitando = '';
 function tarjeta(h, hueco) {
   const id = elegido(h), o = opciones(h), otra = o.find(x => x !== id && conDatos(actual(x)) && !conDatos(actual(id)));
-  const [nombre, musculo, nota] = E[id], antes = anteriores(id, fecha())[0], ant = antes ? antes[1].ej[id] : [], ahora = actual(id);
-  return `<section data-e="${id}" data-h="${hueco}">${o.length > 1 ? `<div class="elige" role="group" aria-label="Cuál haces hoy">${o.map(x => `<button id="op-${x}" data-op="${x}" aria-pressed="${x === id}">${E[x][3]}</button>`).join('')}</div>` : ''}<div class="tile"><div><h2>${nombre}</h2><p>${musculo}${nota ? '<br>' + nota : ''}</p><span class="num" data-max></span></div>${muneco(id)}</div>
+  const [nombre0, musculo, nota] = info(id), nombre = esc(nombre0), mio = esOtro(id), puesto = mio && abre().nom?.[id] || '';
+  const sug = mio && !puesto ? usados().filter(x => !abre().ej[x] && nombreDe(x)).slice(0, 6) : [];
+  const titulo = mio ? `<label for="nom-${id}">Otro ejercicio</label><input id="nom-${id}" data-nom maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Nombre" value="${esc(puesto)}">` : `<h2>${nombre}</h2>`;
+  const antes = anteriores(id, fecha())[0], ant = antes ? antes[1].ej[id] : [], ahora = actual(id);
+  return `<section data-e="${id}" data-h="${hueco}">${o.length > 1 ? `<div class="elige" role="group" aria-label="Cuál haces hoy">${o.map(x => `<button id="op-${x}" data-op="${x}" aria-pressed="${x === id}">${E[x][3]}</button>`).join('')}</div>` : ''}<div class="tile"><div>${titulo}<p data-msg>${mio ? '' : musculo}${nota ? '<br>' + nota : ''}</p><span class="num" data-max></span></div>${muneco(mio ? 'otro' : id)}</div>${sug.length ? `<div class="sug"><span>Otras veces:</span>${sug.map(x => `<button class="btn" data-sug="${x}">${esc(nombreDe(x))}</button>`).join('')}</div>` : ''}
 <table><thead><tr><th>Serie</th><th>${antes ? fmt(antes[1].fecha, { day: 'numeric', month: 'short' }) : 'Última vez'}</th><th>Kg</th><th>Reps</th><th>Hecha</th></tr></thead><tbody>${[0, 1, 2].map(i => {
     const a = ant[i] || {}, s = ahora[i] || {}, c = `${nombre}, serie ${i + 1}`;
     return `<tr data-i="${i}"><td class="num">${i + 1}</td><td>${serie({ kg: a.kg ?? null, reps: a.reps ?? null }) || '–'}</td>
 <td><input id="${id}-${i}-kg" data-c="kg" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${c}, kilos" placeholder="${num(a.kg)}" value="${num(s.kg)}"></td>
 <td><input id="${id}-${i}-reps" data-c="reps" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="${c}, repeticiones" placeholder="${num(a.reps)}" value="${num(s.reps)}"></td>
 <td><button class="ok" id="${id}-${i}-ok" aria-pressed="${!!s.ok}" aria-label="${c}, hecha">${CHECK}</button></td></tr>`;
-  }).join('')}</tbody></table>${otra ? `<button class="btn pasa" data-pasa="${otra}">Pasar aquí lo apuntado en ${E[otra][3].toLowerCase()}</button>` : ''}</section>`;
+  }).join('')}</tbody></table>${otra ? `<button class="btn pasa" data-pasa="${otra}">Pasar aquí lo apuntado en ${E[otra][3].toLowerCase()}</button>` : ''}${mio ? quitando === id ? `<div class="quita"><span>¿Quitar este ejercicio de hoy?</span><button class="btn" data-quita="si">Quitar</button><button class="btn" data-quita="no">No</button></div>` : '<div class="quita"><button class="btn" data-quita="?">Quitar ejercicio</button></div>' : ''}</section>`;
 }
 function marca(id) {
   const el = document.querySelector(`[data-e="${id}"] [data-max]`), m = tope(id, fecha()), l = actual(id);
@@ -269,19 +299,49 @@ function marca(id) {
   el.textContent = m && top && top.kg > m.kg ? `Nuevo máximo: ${num(top.kg)} kg` : m ? `Máximo: ${num(m.kg)} kg` : '';
 }
 function cuenta() {
-  const l = D[dia][3], total = l.length * SERIES, n = l.reduce((a, h) => a + Math.max(...opciones(h).map(id => actual(id).filter(s => s?.ok).length)), 0);
+  const l = [...D[dia][3], ...otros()], total = l.length * SERIES, n = l.reduce((a, h) => a + Math.max(...opciones(h).map(id => actual(id).filter(s => s?.ok).length)), 0);
   $('cuenta').textContent = n === total ? 'Entreno completo' : `${n} de ${total} series`;
   $('avance').style.width = n / total * 100 + '%';
 }
 $('barra').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { dia = b.dataset.d; pintaEntreno(); $('d-' + dia).focus({ preventScroll: true }); } });
 $('hoy').addEventListener('click', () => { fijada = null; dia = porDia[aFecha(hoy()).getDay()] || dia; pintaEntreno(); });
+// Al ponerle nombre se rellena lo de la última vez sin rehacer la tarjeta, para no cerrar el teclado
+function alNombrar(sec) {
+  const id = renombra(sec.dataset.e), msg = sec.querySelector('[data-msg]');
+  msg.textContent = id ? '' : 'Ya lo tienes en este entreno'; if (!id) return;
+  const antes = anteriores(id, fecha())[0], ant = antes ? antes[1].ej[id] : [];
+  sec.dataset.e = id; sec.querySelector('[data-nom]').id = 'nom-' + id; sec.querySelector('label').htmlFor = 'nom-' + id; sec.querySelector('.sug')?.remove();
+  sec.querySelectorAll('th')[1].textContent = antes ? fmt(antes[1].fecha, { day: 'numeric', month: 'short' }) : 'Última vez';
+  sec.querySelectorAll('[data-i]').forEach((tr, i) => {
+    const a = ant[i] || {}; tr.cells[1].textContent = serie({ kg: a.kg ?? null, reps: a.reps ?? null }) || '–';
+    for (const c of ['kg', 'reps']) { const x = tr.querySelector(`[data-c=${c}]`); x.id = `${id}-${i}-${c}`; x.placeholder = num(a[c]); }
+    tr.querySelector('.ok').id = `${id}-${i}-ok`;
+  });
+  marca(id);
+}
+$('lista').addEventListener('change', e => { if ('nom' in e.target.dataset) alNombrar(e.target.closest('[data-e]')); });
 $('lista').addEventListener('input', e => {
+  if ('nom' in e.target.dataset) { const id = e.target.closest('[data-e]').dataset.e; return pon({ nom: { ...abre().nom, [id]: e.target.value.slice(0, 60) } }); }
   const c = e.target.dataset.c; if (!c) return;
   const id = e.target.closest('[data-e]').dataset.e, i = +e.target.closest('[data-i]').dataset.i, v = lee(e.target.value, 9999);
   cambia(id, i, { [c]: c === 'reps' && v != null ? Math.round(v) : v }); marca(id);
 });
-$('lista').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.c) e.target.blur(); });
+$('lista').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
 $('lista').addEventListener('click', e => {
+  if (e.target.closest('#otro')) {
+    const id = 'x_' + Date.now(); pon({ ej: { ...abre().ej, [id]: VACIAS() } });
+    $('otro').insertAdjacentHTML('beforebegin', tarjeta(id, 'x')); cuenta(); vigila(); return $('nom-' + id).focus();
+  }
+  const g = e.target.closest('[data-sug],[data-quita]');
+  if (g) {
+    const sec = g.closest('[data-e]'), id = sec.dataset.e;
+    if (g.dataset.sug) { pon({ nom: { ...abre().nom, [id]: nombreDe(g.dataset.sug) } }); sec.querySelector('[data-nom]').value = nombreDe(id); return alNombrar(sec); }
+    if (g.dataset.quita === 'si' || g.dataset.quita === '?' && !conDatos(actual(id))) {
+      const s = abre(), ej = { ...s.ej }, nom = { ...s.nom }; delete ej[id]; delete nom[id]; quitando = ''; pon({ ej, nom });
+      sec.remove(); cuenta(); return $('otro').focus({ preventScroll: true });
+    }
+    quitando = g.dataset.quita === '?' ? id : ''; sec.outerHTML = tarjeta(id, 'x'); marca(id); return vigila();
+  }
   const q = e.target.closest('[data-op],[data-pasa]');
   if (q) {
     const sec = q.closest('[data-h]'), n = +sec.dataset.h, h = D[dia][3][n];
@@ -318,11 +378,11 @@ const copia = () => `<h3>Copia de seguridad</h3><p class="nota" role="status">${
 function pintaProgreso() {
   const v = vivas(), P = $('progreso');
   if (!v.length) { P.innerHTML = `<h1>Progreso</h1><div class="vacio">${muneco('pesoMuerto')}<h2>Aquí verás cómo subes de peso</h2><p>Apunta los kilos y las reps de tu primer entreno y aparecerán tus máximos y tu historial.</p></div>` + copia(); return vigila(); }
-  const ids = Object.keys(E).filter(id => v.some(([, s]) => conDatos(s.ej[id])));
+  const ids = [...Object.keys(E), ...usados()].filter(id => v.some(([, s]) => conDatos(s.ej[id])));
   P.innerHTML = `<h1>Progreso</h1><p class="nota">Toca un ejercicio para ver su historial.</p>` + ids.map(id => {
     const h = v.filter(([, s]) => conDatos(s.ej[id])), m = maximo(h.map(([k, s]) => [k, s, id]));
     const tops = h.slice(0, 7).reverse().map(([, s]) => [s.fecha, Math.max(0, ...s.ej[id].map(x => x?.kg || 0))]), alto = Math.max(1, ...tops.map(x => x[1]));
-    return `<details data-h="${id}" data-dia="${diaDe(id)}"${abiertos.has(id) ? ' open' : ''}><summary><svg viewBox="${VISTA}" aria-hidden="true">${dibuja(id, .6)}</svg><b>${E[id][0]}<small>${h.length === 1 ? '1 sesión' : h.length + ' sesiones'}</small></b><span class="num">${m ? num(m.kg) + ' kg' : ''}</span></summary>
+    return `<details data-h="${id}" data-dia="${diaDe(id) || h[0][1].dia}"${abiertos.has(id) ? ' open' : ''}><summary><svg viewBox="${VISTA}" aria-hidden="true">${dibuja(id, .6)}</svg><b>${esc(info(id)[0])}<small>${h.length === 1 ? '1 sesión' : h.length + ' sesiones'}</small></b><span class="num">${m ? num(m.kg) + ' kg' : ''}</span></summary>
 <div class="graf">${tops.map(([f, k]) => `<div><b>${num(k)}</b><i style="height:${Math.max(3, k / alto * 100)}px"></i>${fmt(f, { day: 'numeric', month: 'numeric' })}</div>`).join('')}</div>
 <ul class="hist">${h.slice(0, 30).map(([, s]) => `<li><span>${fmt(s.fecha)}</span><b>${s.ej[id].map(x => serie(x || {})).filter(Boolean).map(esc).join(', ')}</b></li>`).join('')}</ul></details>`;
   }).join('') + `<h3>Entrenos</h3><ul class="ses">` + v.map(([k, s]) => {
@@ -361,7 +421,7 @@ function pintaCalendario() {
   }).join('')}</div>
 <p class="nota">En color, los días que has ido. Con una cruz, los de lunes a jueves que no fuiste.</p>
 <h3>${esc(fmt(tocado, { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>
-${l.length ? '<ul class="ses">' + l.map(([k, s]) => `<li data-dia="${s.dia}"><i></i><span>${D[s.dia][0]}<small>${Object.keys(E).filter(id => conDatos(s.ej[id])).map(id => E[id][0]).join(', ')}</small></span><button class="btn" data-abre="${k}">Abrir</button></li>`).join('') + '</ul>'
+${l.length ? '<ul class="ses">' + l.map(([k, s]) => `<li data-dia="${s.dia}"><i></i><span>${D[s.dia][0]}<small>${Object.keys(s.ej).filter(id => conDatos(s.ej[id])).map(id => esc(s.nom?.[id] || info(id)[0])).join(', ')}</small></span><button class="btn" data-abre="${k}">Abrir</button></li>`).join('') + '</ul>'
     : !puede ? '<p class="nota">Todavía no ha llegado.</p>'
     : `<p class="nota">${idos[tocado] ? 'Marcado como que fuiste, sin pesos apuntados.' : 'No hay nada apuntado.'}</p><div class="copia"><button class="btn" id="fui">${idos[tocado] ? 'Quitar la marca' : 'Marcar que fui'}</button><button class="btn" id="apunta">Apuntar pesos</button></div>`}`;
 }
