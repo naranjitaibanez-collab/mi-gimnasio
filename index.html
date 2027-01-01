@@ -21,6 +21,7 @@
 [data-dia=martes]{--m:#1f5fbf;--on:#fff;--tile:light-dark(#cfe0ff,#b0c6ec);--head:light-dark(#cfe0ff,#18305a)}
 [data-dia=miercoles]{--m:#e05a00;--on:#17181c;--tile:light-dark(#ffe59a,#e6ca7c);--head:light-dark(#ffe59a,#4b3900)}
 [data-dia=jueves]{--m:#14804a;--on:#fff;--tile:light-dark(#c5ebd1,#a4d0b2);--head:light-dark(#c5ebd1,#123f28)}
+[data-dia=dieta]{--m:#087a9c;--on:#fff;--tile:light-dark(#bfeaf4,#9fd0dc);--head:light-dark(#bfeaf4,#0d3a47)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.num,button.disc{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -61,8 +62,8 @@ input:focus{border-color:var(--ink)}
 .ok svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
 .ok[aria-pressed=true]{background:var(--m);border-color:var(--m);color:var(--on)}.ok[aria-pressed=true] svg{opacity:1}
 nav{position:fixed;inset:auto 0 0;background:var(--bar);color:#fff;z-index:3}
-nav .wrap{display:grid;grid-template-columns:1fr 1fr 1fr;padding-bottom:env(safe-area-inset-bottom,0)}
-nav button{height:60px;font-size:17px;font-weight:600;opacity:.65}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{height:60px;font-size:clamp(14px,4.1vw,17px);font-weight:600;opacity:.65}
 nav button[aria-current=page]{opacity:1;box-shadow:inset 0 4px 0 var(--m)}
 #descanso{position:fixed;inset:auto 0 calc(60px + env(safe-area-inset-bottom,0px));background:var(--m);color:var(--on);z-index:2}
 #descanso .wrap{display:flex;align-items:center;gap:10px;height:68px}
@@ -101,8 +102,19 @@ summary .num{font-size:26px;white-space:nowrap}
 .cal .hoy{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}.cal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .copia{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}.copia label{display:grid;place-items:center;cursor:pointer}.copia input{position:absolute;opacity:0;width:1px;height:1px}.copia label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 #aviso{background:var(--bar);color:#fff}#aviso .wrap{padding-block:14px}#aviso p{margin:0 0 8px}#aviso button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.wrap.dieta{max-width:560px}#dieta h1{margin-top:0}#dieta .mes .btn{background:light-dark(#fff9,#fff2)}#dieta .mes h2{font-size:24px}
+.agua{display:grid;grid-template-columns:46% 1fr;gap:14px;align-items:center;margin-top:12px}
+#cuerpo{width:100%;max-height:330px;display:block}#cuerpo .ola{transition:transform .9s cubic-bezier(.3,.9,.4,1)}#cuerpo .ola path{animation:ola 3.5s linear infinite}@keyframes ola{to{transform:translateX(-60px)}}
+#cuerpo text{font:600 13px Barlow,sans-serif;fill:currentColor}#cuerpo line{stroke:currentColor;stroke-width:1.5;opacity:.5}
+.litros{font-size:54px}.agua p{margin:2px 0 12px;font-weight:500}
+.vasos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vasos button{min-height:54px;border-radius:12px;background:var(--m);color:var(--on);font-weight:600;font-size:17px}
+#agua-d{min-height:44px;margin-top:6px;font-weight:600;text-decoration:underline;text-underline-offset:3px}#agua-d:disabled{opacity:.4;text-decoration:none}
+.comida{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;text-align:left;font-size:19px;font-weight:600;border-top:1px solid var(--rule)}.comida:last-child{border-bottom:1px solid var(--rule)}
+.comida>svg{width:44px;height:44px;flex:none;border-radius:12px;background:var(--tile)}.comida b{flex:1;font-weight:600}.comida[aria-pressed=true] b{color:var(--soft)}
+.comida .ok{flex:none}.comida[aria-pressed=true] .ok{background:var(--m);border-color:var(--m);color:var(--on)}.comida[aria-pressed=true] .ok svg{opacity:1}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:24px}.semana button{padding:8px 0;border-radius:10px;font-size:13px;line-height:1.3;color:var(--soft)}.semana button[aria-pressed=true]{background:var(--field);color:var(--ink)}.semana svg{height:64px;display:block;margin:4px auto}.semana b{display:block;color:var(--ink);font-weight:600;font-size:14px}
 .nota{color:var(--soft);font-size:15px;margin:0 0 8px}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media(prefers-reduced-motion:reduce){#cuerpo .ola{transition:none}#cuerpo .ola path{animation:none}.prog i{transition:none}}
 </style></head>
 <body data-dia="lunes">
 <main id="entreno">
@@ -116,10 +128,21 @@ summary .num{font-size:26px;white-space:nowrap}
 <div id="aviso" hidden><div class="wrap"><p><b>Antes de empezar, ponla en tu pantalla de inicio.</b> Pulsa Compartir y «Añadir a pantalla de inicio», y ábrela desde el icono. Tus pesos se guardan en la app, no en Safari.</p><button id="aviso-no">Seguir en Safari</button></div></div>
 <div class="wrap lista" id="lista"></div>
 </main>
+<main id="dieta" hidden>
+<header><div class="wrap dieta">
+  <h1>Dieta</h1>
+  <div class="mes"><button class="btn" id="die-a" aria-label="Día anterior">‹</button><h2 id="die-f" aria-live="polite"></h2><button class="btn" id="die-s" aria-label="Día siguiente">›</button></div>
+  <div class="agua"><svg id="cuerpo" viewBox="0 0 158 300" role="img"></svg>
+    <div><div class="num litros"><span id="litros"></span> L</div><p id="agua-t" aria-live="polite"></p>
+      <div class="vasos" id="vasos"></div><button id="agua-d">Deshacer lo último</button></div></div>
+</div></header>
+<div class="wrap dieta"><h3>Comidas</h3><p class="nota" id="com-t" aria-live="polite"></p><div id="comidas"></div>
+<h3>Últimos 7 días</h3><div class="semana" id="semana"></div></div>
+</main>
 <main id="calendario" class="wrap" hidden></main>
 <main id="progreso" class="wrap" hidden></main>
 <div id="descanso" hidden><div class="wrap"><div><span id="rtxt">Descanso</span><div class="num" id="reloj"></div></div><button id="menos">−15</button><button id="mas">+15</button><button id="saltar">Quitar</button></div></div>
-<nav><div class="wrap"><button id="n-entreno" aria-current="page">Entreno</button><button id="n-calendario">Calendario</button><button id="n-progreso">Progreso</button></div></nav>
+<nav><div class="wrap"><button id="n-entreno" aria-current="page">Entreno</button><button id="n-dieta">Dieta</button><button id="n-calendario">Calendario</button><button id="n-progreso">Progreso</button></div></nav>
 <script src="figuras.js"></script>
 <script>
 {
@@ -164,9 +187,10 @@ const opciones = h => [].concat(h), dibuja = (id, t) => Figuras.draw([id, id.rep
 // sesiones[fecha_dia] = {fecha, dia, ej:{id:[{kg,reps,ok} x3]}, el?:{hueco:id elegido}, nom?:{id:nombre}, t, borrada?}
 // Los ejercicios añadidos a mano van en ej con id 'x-nombre' (o 'x_123' mientras no tienen nombre)
 // idos[fecha] = true: días marcados a mano en el calendario
-let S = {}, descanso = 90, idos = {};
-try { const g = JSON.parse(localStorage.getItem(CLAVE) || '{}'); S = g.S || {}; descanso = g.descanso || 90; idos = g.idos || {}; } catch {}
-const local = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ S, descanso, idos })); return true; } catch { return false; } };
+// dieta[fecha] = {com:{id:true}, agua:[ml, ml...], t}
+let S = {}, descanso = 90, idos = {}, dieta = {};
+try { const g = JSON.parse(localStorage.getItem(CLAVE) || '{}'); S = g.S || {}; descanso = g.descanso || 90; idos = g.idos || {}; dieta = g.dieta || {}; } catch {}
+const local = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ S, descanso, idos, dieta })); return true; } catch { return false; } };
 const p2 = v => String(v).padStart(2, '0');
 const hoy = () => { const d = new Date(Date.now() - 3 * 36e5); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; }; // pasada la medianoche sigue siendo el mismo entreno hasta las 3
 const aFecha = f => { const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -233,7 +257,7 @@ navigator.storage?.persist?.().catch(() => {});
 // Copia de seguridad: un archivo con todos los entrenos
 let mensaje = '';
 async function exporta() {
-  const f = new File([JSON.stringify({ app: 'mi-gimnasio', S, idos })], `mi-gimnasio-${hoy()}.json`, { type: 'application/json' });
+  const f = new File([JSON.stringify({ app: 'mi-gimnasio', S, idos, dieta })], `mi-gimnasio-${hoy()}.json`, { type: 'application/json' });
   try {
     if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); }
@@ -256,6 +280,10 @@ async function importa(f) {
     let c = 0;
     for (const k in g.S) { const v = sesion(k, g.S[k]); if (v && (!S[k] || v.t > S[k].t)) { S[k] = v; c++; } }
     for (const f in g.idos || {}) if (/^\d{4}-\d\d-\d\d$/.test(f) && g.idos[f] === true) idos[f] = true;
+    for (const f in g.dieta || {}) {
+      const d = g.dieta[f]; if (!/^\d{4}-\d\d-\d\d$/.test(f) || !d || dieta[f] && !(d.t > dieta[f].t)) continue;
+      dieta[f] = { com: Object.fromEntries(COMIDAS.filter(([id]) => d.com?.[id] === true).map(([id]) => [id, true])), agua: (Array.isArray(d.agua) ? d.agua : []).filter(x => typeof x === 'number' && x > 0 && x <= 5000).slice(0, 100), t: +d.t || 0 };
+    }
     guarda(); mensaje = c === 1 ? 'Recuperado 1 entreno.' : c ? `Recuperados ${c} entrenos.` : 'Ya lo tenías todo.';
   } catch { mensaje = 'Ese archivo no es una copia de esta app.'; }
   pintaProgreso();
@@ -374,7 +402,7 @@ $('menos').addEventListener('click', () => ajusta(-15)); $('mas').addEventListen
 
 // ---------- progreso ----------
 let abiertos = new Set(), borrar = '';
-const copia = () => `<h3>Copia de seguridad</h3><p class="nota" role="status">${mensaje || 'Tus pesos solo están en este móvil. Guarda una copia de vez en cuando, por ejemplo en Archivos.'}</p><div class="copia"><button class="btn" id="exporta">Guardar copia</button><label class="btn">Recuperar copia<input type="file" id="importa" accept=".json,application/json"></label></div>`;
+const copia = () => `<h3>Copia de seguridad</h3><p class="nota" role="status">${mensaje || 'Tus datos solo están en este móvil. Guarda una copia de vez en cuando, por ejemplo en Archivos.'}</p><div class="copia"><button class="btn" id="exporta">Guardar copia</button><label class="btn">Recuperar copia<input type="file" id="importa" accept=".json,application/json"></label></div>`;
 function pintaProgreso() {
   const v = vivas(), P = $('progreso');
   if (!v.length) { P.innerHTML = `<h1>Progreso</h1><div class="vacio">${muneco('pesoMuerto')}<h2>Aquí verás cómo subes de peso</h2><p>Apunta los kilos y las reps de tu primer entreno y aparecerán tus máximos y tu historial.</p></div>` + copia(); return vigila(); }
@@ -435,14 +463,68 @@ $('calendario').addEventListener('click', e => {
   const id = b.id; pintaCalendario(); $(id)?.focus({ preventScroll: true });
 });
 
+// ---------- dieta ----------
+const META = 3000, VASOS = [250, 330, 500, 1000];
+const ico = d => `<svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="#17181c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
+const LECHE = ico('<path d="M14.500 18h15l-2 17h-11z" fill="#fff" stroke="none"/><path d="M13 9h18l-3 26H16z"/>');
+const COMIDAS = [
+  ['leche1', 'Vaso de leche', LECHE],
+  ['almuerzo', 'Almuerzo', ico('<path d="M8 20c0-7 6-10 14-10s14 3 14 10z" fill="#e0a458"/><path d="M7 25c4-3 6 3 10 0s6 3 10 0 6 3 10 0" stroke="#2f8a3e"/><path d="M8 30h28v1c0 3-2 4-4 4H12c-2 0-4-1-4-4z" fill="#e0a458"/>')],
+  ['comida', 'Comida', ico('<circle cx="22" cy="22" r="10" fill="#fff"/><circle cx="22" cy="22" r="5"/><path d="M7 10v7c0 2 3 2 3 0v-7M8.500 18v17M36 35V10c-3 1-4 6-3 13h3"/>')],
+  ['batido', 'Batido', ico('<path d="M14 15h16l-2 21H16z" fill="#fff"/><path d="M15 23h14l-1.300 13H16.300z" fill="#c98b62" stroke="none"/><path d="M14 15h16l-2 21H16zM12 10h20v5H12zM20 10V6h5v4"/>')],
+  ['cena', 'Cena', ico('<path d="M7 22h30c0 8-6 13-15 13S7 30 7 22z" fill="#fff"/><path d="M15 16c-2-2 2-4 0-7M22 16c-2-2 2-4 0-7M29 16c-2-2 2-4 0-7"/>')],
+  ['leche2', 'Vaso de leche', LECHE]
+];
+let dieDia = null; // null = hoy
+const delDia = f => ({ com: {}, agua: [], ...(dieta[f] || {}) }), bebido = f => delDia(f).agua.reduce((a, b) => a + b, 0), comido = f => COMIDAS.filter(([id]) => delDia(f).com[id]).length;
+const mueve = (f, n) => { const d = aFecha(f); d.setDate(d.getDate() + n); return iso(d); };
+// Silueta: media figura y su reflejo. De los pies (293) a la coronilla (5), todo el alto son 3 litros.
+const MEDIA = 'M60 46H69V55C73 61 84 62 91 66C99 70 101 79 102 90L106 138L109 168C109 177 99 178 97.500 169L92 138L87 100L86 130C87 142 91 150 90.500 166L86 222L83 285C83 295 67 295 66.500 286L63 222L61 178H60Z';
+const FORMA = `<ellipse cx="60" cy="26" rx="17" ry="21"/><path d="${MEDIA}"/><path d="${MEDIA}" transform="matrix(-1 0 0 1 120.500 0)"/>`;
+const nivel = ml => 293 - 288 * Math.min(1, ml / META);
+$('cuerpo').innerHTML = `<clipPath id="silueta">${FORMA}</clipPath><g fill="light-dark(#fff,#2c5563)">${FORMA}</g>
+<g clip-path="url(#silueta)"><g class="ola" id="ola"><path d="M-10 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0t30 0V330H-10z" fill="#1496d4"/></g></g>
+${[1, 2, 3].map(l => `<line x1="116" x2="128" y1="${nivel(l * 1000)}" y2="${nivel(l * 1000)}"/><text x="132" y="${nivel(l * 1000) + (l === 3 ? 7 : 4.5)}">${l} L</text>`).join('')}`;
+$('vasos').innerHTML = VASOS.map(v => `<button data-ml="${v}" aria-label="Añadir ${v < 1000 ? v + ' mililitros' : '1 litro'}">+ ${v < 1000 ? v + ' ml' : '1 L'}</button>`).join('');
+$('comidas').innerHTML = COMIDAS.map(([id, n, i]) => `<button class="comida" id="com-${id}" data-com="${id}">${i}<b>${n}</b><span class="ok">${CHECK}</span></button>`).join('');
+const litros = ml => (ml / 1000).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+function pintaDieta() {
+  const h = hoy(), f = dieDia || h, d = delDia(f), ml = bebido(f), n = comido(f);
+  $('die-f').textContent = f === h ? 'Hoy' : f === mueve(h, -1) ? 'Ayer' : fmt(f, { weekday: 'long', day: 'numeric', month: 'short' });
+  $('die-s').disabled = f >= h;
+  const y = nivel(ml); $('ola').style.transform = `translateY(${ml <= 0 ? 310 : ml >= META ? -10 : y}px)`;
+  $('cuerpo').setAttribute('aria-label', `Silueta llena al ${Math.min(100, Math.round(ml / META * 100))} %`);
+  $('litros').textContent = litros(ml);
+  $('agua-t').textContent = ml >= META ? '100 %, objetivo cumplido' : `${Math.round(ml / META * 100)} % · te faltan ${litros(META - ml)} L`;
+  $('agua-d').disabled = !d.agua.length;
+  $('agua-d').textContent = d.agua.length ? `Quitar los últimos ${d.agua.at(-1) < 1000 ? d.agua.at(-1) + ' ml' : litros(d.agua.at(-1)) + ' L'}` : 'Aún no has bebido';
+  COMIDAS.forEach(([id]) => $('com-' + id).setAttribute('aria-pressed', !!d.com[id]));
+  $('com-t').textContent = n === COMIDAS.length ? 'Todas hechas' : `${n} de ${COMIDAS.length} hechas`;
+  $('semana').innerHTML = Array.from({ length: 7 }, (_, i) => mueve(h, i - 6)).map((x, i) => {
+    const a = nivel(bebido(x));
+    return `<button data-sd="${x}" id="s-${x}" aria-pressed="${x === f}" aria-label="${fmt(x)}: ${comido(x)} de ${COMIDAS.length} comidas, ${litros(bebido(x))} litros">${fmt(x, { weekday: 'short' })}<svg viewBox="8 0 105 298"><clipPath id="sd${i}">${FORMA}</clipPath><g fill="light-dark(#d5dade,#3a3e46)">${FORMA}</g><rect x="0" y="${a}" width="120" height="${300 - a}" fill="#1496d4" clip-path="url(#sd${i})"/></svg><b>${litros(bebido(x))} L</b>${comido(x)}/${COMIDAS.length}</button>`;
+  }).join('');
+}
+function apuntaDieta(cambio) { const f = dieDia || hoy(); dieta[f] = { ...delDia(f), ...cambio(delDia(f)), t: Date.now() }; if (!local()) $('com-t').textContent = 'No se ha podido guardar'; pintaDieta(); }
+$('dieta').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const x = b.dataset;
+  if (x.ml) return apuntaDieta(d => ({ agua: [...d.agua, +x.ml] }));
+  if (x.com) return apuntaDieta(d => { const com = { ...d.com }; com[x.com] ? delete com[x.com] : com[x.com] = true; return { com }; });
+  if (b.id === 'agua-d') return apuntaDieta(d => ({ agua: d.agua.slice(0, -1) }));
+  const f = x.sd || mueve(dieDia || hoy(), b.id === 'die-a' ? -1 : 1);
+  dieDia = f >= hoy() ? null : f; pintaDieta(); $(b.id)?.focus({ preventScroll: true });
+});
+
 // ---------- navegación y movimiento ----------
 function abreSesion(k) { [fijada, dia] = k.split('_'); if (fijada === hoy()) fijada = null; ve('entreno'); }
-function pinta() { ({ entreno: pintaEntreno, calendario: pintaCalendario, progreso: pintaProgreso })[vista](); }
+function pinta() { ({ entreno: pintaEntreno, dieta: pintaDieta, calendario: pintaCalendario, progreso: pintaProgreso })[vista](); }
 function ve(v) {
-  vista = v; for (const k of ['entreno', 'calendario', 'progreso']) { $(k).hidden = k !== v; k === v ? $('n-' + k).setAttribute('aria-current', 'page') : $('n-' + k).removeAttribute('aria-current'); }
+  vista = v; document.body.dataset.dia = v === 'dieta' ? 'dieta' : dia;
+  for (const k of ['entreno', 'dieta', 'calendario', 'progreso']) { $(k).hidden = k !== v; k === v ? $('n-' + k).setAttribute('aria-current', 'page') : $('n-' + k).removeAttribute('aria-current'); }
   pinta(); scrollTo(0, 0);
 }
 $('n-entreno').addEventListener('click', () => { if (fijada) { fijada = null; dia = porDia[aFecha(hoy()).getDay()] || dia; } ve('entreno'); });
+$('n-dieta').addEventListener('click', () => { dieDia = null; ve('dieta'); });
 $('n-calendario').addEventListener('click', () => { tocado = hoy(); mes = tocado.slice(0, 7); ve('calendario'); }); $('n-progreso').addEventListener('click', () => ve('progreso'));
 
 const visibles = new Set(), quieto = matchMedia('(prefers-reduced-motion:reduce)');
@@ -457,7 +539,7 @@ requestAnimationFrame(function cuadro(ms) {
   requestAnimationFrame(cuadro);
 });
 let pintadoEl = hoy();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && hoy() !== pintadoEl) { pintadoEl = hoy(); fijada = null; dia = porDia[aFecha(pintadoEl).getDay()] || dia; pinta(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && hoy() !== pintadoEl) { pintadoEl = hoy(); fijada = dieDia = null; dia = porDia[aFecha(pintadoEl).getDay()] || dia; pinta(); } });
 estado('Se guarda en este móvil');
 const instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 if (!instalada && /iPhone|iPad|iPod/.test(navigator.userAgent)) $('aviso').hidden = false;

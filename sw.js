@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para abrirla sin conexión y la actualiza por detrás cuando la hay.
-const CACHE = 'mi-gimnasio-3';
+const CACHE = 'mi-gimnasio-4';
 const ARCHIVOS = ['./', 'figuras.js', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png',
   'fuentes/barlow-400.woff2', 'fuentes/barlow-500.woff2', 'fuentes/barlow-600.woff2', 'fuentes/barlow-condensed-700.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
